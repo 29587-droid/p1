@@ -1,0 +1,6 @@
+{
+  "name": "DrivePlus Car Rental",
+  "description": "บริการเช่ารถยนต์ครบวงจร ทั่วไทย พร้อมระบบจองออนไลน์และชำระเงิน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,158 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'chonlathakhawanjai@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'bookingCode', 'userId', 'vehicleId', 'vehicleName', 'vehicleCategory',
+        'dailyRate', 'pickupLocation', 'returnLocation', 'pickupDate', 'pickupTime',
+        'returnDate', 'returnTime', 'rentalDays', 'addons', 'addonsTotal',
+        'promoCode', 'discountAmount', 'baseTotal', 'totalAmount',
+        'renterName', 'renterPhone', 'renterEmail', 'licenseNumber',
+        'flightNumber', 'notes', 'paymentMethod', 'paymentStatus',
+        'paymentRef', 'cardLast4', 'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'bookingCode', 'userId', 'vehicleId', 'vehicleName', 'vehicleCategory',
+        'dailyRate', 'pickupLocation', 'returnLocation', 'pickupDate', 'pickupTime',
+        'returnDate', 'returnTime', 'rentalDays', 'addons', 'addonsTotal',
+        'promoCode', 'discountAmount', 'baseTotal', 'totalAmount',
+        'renterName', 'renterPhone', 'renterEmail', 'licenseNumber',
+        'flightNumber', 'notes', 'paymentMethod', 'paymentStatus',
+        'paymentRef', 'cardLast4', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.bookingCode is string && data.bookingCode.size() == 9 && data.bookingCode.matches('^DP-[A-Z0-9]{6}$') &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.vehicleId is string && data.vehicleId.size() >= 1 && data.vehicleId.size() <= 64 && data.vehicleId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.vehicleName is string && data.vehicleName.size() >= 2 && data.vehicleName.size() <= 80 &&
+      data.vehicleCategory in ['eco', 'sedan', 'suv', 'van'] &&
+      data.dailyRate is number && data.dailyRate > 0 && data.dailyRate <= 100000 &&
+      data.pickupLocation is string && data.pickupLocation.size() >= 2 && data.pickupLocation.size() <= 120 &&
+      data.returnLocation is string && data.returnLocation.size() >= 2 && data.returnLocation.size() <= 120 &&
+      data.pickupDate is string && data.pickupDate.size() == 10 && data.pickupDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.pickupTime is string && data.pickupTime.size() == 5 && data.pickupTime.matches('^[0-9]{2}:[0-9]{2}$') &&
+      data.returnDate is string && data.returnDate.size() == 10 && data.returnDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.returnTime is string && data.returnTime.size() == 5 && data.returnTime.matches('^[0-9]{2}:[0-9]{2}$') &&
+      data.rentalDays is number && data.rentalDays >= 1 && data.rentalDays <= 90 &&
+      data.addons is list && data.addons.size() <= 4 && data.addons.hasOnly(['scdw', 'child_seat', 'chauffeur', 'wifi_gps']) &&
+      data.addonsTotal is number && data.addonsTotal >= 0 && data.addonsTotal <= 500000 &&
+      data.promoCode is string && data.promoCode.size() <= 24 &&
+      data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 500000 &&
+      data.baseTotal is number && data.baseTotal > 0 && data.baseTotal <= 5000000 &&
+      data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 5000000 &&
+      data.renterName is string && data.renterName.size() >= 2 && data.renterName.size() <= 100 &&
+      data.renterPhone is string && data.renterPhone.size() >= 9 && data.renterPhone.size() <= 20 && data.renterPhone.matches('^[0-9+\\-\\s]{9,20}$') &&
+      data.renterEmail is string && data.renterEmail.size() >= 5 && data.renterEmail.size() <= 120 &&
+      data.licenseNumber is string && data.licenseNumber.size() >= 4 && data.licenseNumber.size() <= 40 &&
+      data.flightNumber is string && data.flightNumber.size() <= 24 &&
+      data.notes is string && data.notes.size() <= 300 &&
+      data.paymentMethod in ['promptpay', 'credit_card', 'bank_transfer'] &&
+      data.paymentStatus in ['paid', 'pending_verification', 'refunded'] &&
+      data.paymentRef is string && data.paymentRef.size() >= 4 && data.paymentRef.size() <= 64 &&
+      data.cardLast4 is string && data.cardLast4.size() <= 4 &&
+      data.status in ['confirmed', 'active', 'completed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'displayName', 'email', 'phone', 'licenseNumber', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'displayName', 'email', 'phone', 'licenseNumber', 'createdAt', 'updatedAt'
+      ]) &&
+      data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+      data.phone is string && data.phone.size() <= 20 &&
+      data.licenseNumber is string && data.licenseNumber.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isVerifiedUser() && isValidId(bookingId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'confirmed'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().userId == existing().userId
+        && incoming().bookingCode == existing().bookingCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt'])) ||
+          (
+            existing().userId == request.auth.uid &&
+            existing().status == 'confirmed' &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'licenseNumber', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}

@@ -1,11 +1,28 @@
-<div align="center">
+# DrivePlus Car Rental
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+เว็บไซต์บริการเช่ารถยนต์ครบวงจร ทั่วไทย พร้อมระบบจองออนไลน์และชำระเงิน พัฒนาด้วย React, TypeScript, Tailwind CSS v4 และ Firebase (Firestore & Authentication)
 
-  <h1>Built with AI Studio</h2>
+## ฟีเจอร์หลัก
+- **ค้นหาและคำนวณค่าเช่าอัตโนมัติ**: เลือกสาขารับ-คืนรถ (สนามบินสุวรรณภูมิ, ดอนเมือง, พระราม 9, เชียงใหม่, ภูเก็ต, พัทยา) วัน-เวลา และโค้ดส่วนลด (`DRIVE20` ลดสูงสุด 20%, `WELCOME10` ลด 10%)
+- **แคตตาล็อกรถเช่าและตัวกรอง**: แยกประเภทรถเก๋ง, SUV, รถตู้ VIP และรถประหยัดน้ำมัน พร้อมดูสเปคและรายละเอียดมัดจำ
+- **ระบบจองและชำระเงินออนไลน์ 3 ขั้นตอน**:
+  - เลือกบริการเสริม (ประกัน SCDW, Child Seat, พนักงานขับรถ, Pocket Wi-Fi/GPS)
+  - ยืนยันตัวตนผู้เช่าด้วย Google Sign-In และบันทึกข้อมูลใบขับขี่
+  - ชำระเงินผ่าน Thai QR PromptPay, บัตรเครดิต/เดบิต หรือโอนผ่าน Mobile Banking พร้อมออกใบยืนยันการจองและ E-Receipt
+- **การจองของฉันและระบบจัดการแอดมิน**: ตรวจสอบประวัติการจอง ยกเลิกการจอง และระบบจัดการสถานะสำหรับผู้ดูแลระบบ
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## การติดตั้งและรันโปรเจกต์
+```bash
+npm install --legacy-peer-deps
+npm run dev
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## การ Build สำหรับ Production
+```bash
+npm run build
+```
 
-</div>
+## การตั้งค่า Firebase
+1. แก้ไขหรือเชื่อมต่อโปรเจกต์ Firebase ของคุณใน `firebase-applet-config.json`
+2. ตรวจสอบกฎความปลอดภัยใน `firestore.rules` และ deploy ขึ้น Firebase Firestore
+3. เพิ่มโดเมนของเว็บไซต์ใน Firebase Console → Authentication → Settings → Authorized domains

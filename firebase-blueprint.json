@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "Online car rental booking and payment record for DrivePlus Car Rental.",
+      "type": "object",
+      "properties": {
+        "bookingCode": {
+          "type": "string",
+          "description": "Unique booking reference code (DP-XXXXXX).",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^DP-[A-Z0-9]{6}$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer who made the booking.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Identifier of the rented vehicle.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vehicleName": {
+          "type": "string",
+          "description": "Display name of the rented vehicle.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vehicleCategory": {
+          "type": "string",
+          "description": "Vehicle class category.",
+          "enum": ["eco", "sedan", "suv", "van"]
+        },
+        "dailyRate": {
+          "type": "number",
+          "description": "Daily rental rate in THB."
+        },
+        "pickupLocation": {
+          "type": "string",
+          "description": "Pick-up branch or airport name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "returnLocation": {
+          "type": "string",
+          "description": "Return branch or airport name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "pickupDate": {
+          "type": "string",
+          "description": "Pick-up date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "pickupTime": {
+          "type": "string",
+          "description": "Pick-up time in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "returnDate": {
+          "type": "string",
+          "description": "Return date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "returnTime": {
+          "type": "string",
+          "description": "Return time in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "rentalDays": {
+          "type": "number",
+          "description": "Total number of rental days."
+        },
+        "addons": {
+          "type": "array",
+          "description": "Selected optional add-on identifiers (max 4 items)."
+        },
+        "addonsTotal": {
+          "type": "number",
+          "description": "Total add-ons fee in THB."
+        },
+        "promoCode": {
+          "type": "string",
+          "description": "Applied promotion code.",
+          "maxLength": 24
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Discount amount in THB."
+        },
+        "baseTotal": {
+          "type": "number",
+          "description": "Base vehicle rental subtotal in THB."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Final net payable total in THB."
+        },
+        "renterName": {
+          "type": "string",
+          "description": "Full name of the primary driver.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "renterPhone": {
+          "type": "string",
+          "description": "Customer contact phone number.",
+          "minLength": 9,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s]{9,20}$"
+        },
+        "renterEmail": {
+          "type": "string",
+          "description": "Customer email address.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "licenseNumber": {
+          "type": "string",
+          "description": "Driver license or national ID reference.",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "flightNumber": {
+          "type": "string",
+          "description": "Optional arrival flight number.",
+          "maxLength": 24
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional special requests.",
+          "maxLength": 300
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment channel chosen by the customer.",
+          "enum": ["promptpay", "credit_card", "bank_transfer"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "Current payment status.",
+          "enum": ["paid", "pending_verification", "refunded"]
+        },
+        "paymentRef": {
+          "type": "string",
+          "description": "Payment transaction reference code.",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "cardLast4": {
+          "type": "string",
+          "description": "Last 4 digits for card payments or empty string.",
+          "maxLength": 4
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the booking.",
+          "enum": ["confirmed", "active", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when booking was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when booking was last updated."
+        }
+      },
+      "required": [
+        "bookingCode",
+        "userId",
+        "vehicleId",
+        "vehicleName",
+        "vehicleCategory",
+        "dailyRate",
+        "pickupLocation",
+        "returnLocation",
+        "pickupDate",
+        "pickupTime",
+        "returnDate",
+        "returnTime",
+        "rentalDays",
+        "addons",
+        "addonsTotal",
+        "promoCode",
+        "discountAmount",
+        "baseTotal",
+        "totalAmount",
+        "renterName",
+        "renterPhone",
+        "renterEmail",
+        "licenseNumber",
+        "flightNumber",
+        "notes",
+        "paymentMethod",
+        "paymentStatus",
+        "paymentRef",
+        "cardLast4",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile storing preferred contact and driver license details.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Customer display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Customer verified email.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Preferred phone number.",
+          "maxLength": 20
+        },
+        "licenseNumber": {
+          "type": "string",
+          "description": "Preferred driver license number.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "phone",
+        "licenseNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Privileged DrivePlus fleet administrator record.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": ["role", "email"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer car rental bookings and payment records."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile information isolated per user."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry for fleet operations."
+    }
+  }
+}
